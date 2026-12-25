@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F3F5">
+<title>Training questionnaire</title>
+<style>
+:root{
+  --bg:#F2F3F5; --surface:#FFFFFF; --ink:#1D232B; --muted:#646E7A; --line:#D8DCE2; --soft:#E8EBEF;
+  --pick:#1B6CA8; --pick-ink:#FFFFFF; --pick-soft:#E3EEF7;
+  --red:#D7263D; --blue:#1B6CA8; --yellow:#F2B705; --green:#2E8B57; --white:#F7F7F7; --steel:#9AA3AD;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15191E; --surface:#1D232A; --ink:#E8ECF0; --muted:#97A1AC; --line:#2F3740; --soft:#262D35;
+    --pick:#5AA5E0; --pick-ink:#0E1620; --pick-soft:#1E3346; --white:#DDE1E5; --steel:#6E7883;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.5;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+
+/* ---------- header with the barbell ---------- */
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+.top-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bar-svg{flex:1;height:44px;max-width:300px}
+.count{font-size:13px;color:var(--muted);white-space:nowrap}
+.count b{color:var(--ink);font-variant-numeric:tabular-nums}
+.plate{transform-box:fill-box;transform-origin:center;animation:load .28s ease-out}
+@keyframes load{from{transform:scaleY(.4);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.plate{animation:none}}
+
+main{max-width:640px;margin:0 auto;padding:0 16px}
+.intro{padding:28px 0 8px}
+.intro h1{font-size:30px;line-height:1.15;margin:0 0 12px;letter-spacing:-.01em;font-weight:750}
+.intro p{margin:0 0 8px;color:var(--muted);max-width:60ch}
+.resume{font-size:14px;margin-top:12px}
+.linkish{background:none;border:none;padding:0;color:var(--pick);text-decoration:underline;cursor:pointer;font-size:14px}
+
+/* ---------- sections and questions ---------- */
+section{padding:28px 0 4px;border-top:1px solid var(--line);margin-top:20px}
+section[hidden]{display:none}
+section h2{font-size:21px;margin:0 0 4px;font-weight:700}
+.sec-note{margin:0 0 6px;color:var(--muted);font-size:14.5px;max-width:60ch}
+.q{padding:16px 0}
+.q + .q{border-top:1px dashed var(--line)}
+.q-label{display:block;font-weight:600;font-size:16.5px;margin-bottom:2px}
+.q-hint{display:block;color:var(--muted);font-size:14px;margin-bottom:8px}
+.q-body{margin-top:8px}
+
+input[type=text],textarea{width:100%;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:10px;padding:12px 13px;font-size:16px}
+input[type=text]:focus,textarea:focus{border-color:var(--pick);outline:none;box-shadow:0 0 0 3px var(--pick-soft)}
+textarea{min-height:92px;resize:vertical;line-height:1.45}
+textarea.big{min-height:130px}
+.unit{display:flex;align-items:center;gap:10px;max-width:220px}
+.unit span{color:var(--muted);font-size:15px}
+
+/* option pills: real radios/checkboxes underneath */
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative;-webkit-tap-highlight-color:transparent}
+button{-webkit-tap-highlight-color:transparent}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 15px;border-radius:999px;
+  background:var(--surface);border:1.5px solid var(--line);cursor:pointer;font-size:15.5px;user-select:none}
+.opt span::before{content:"";width:16px;height:16px;flex:0 0 16px;border:1.5px solid var(--steel);border-radius:50%}
+.opt.multi span::before{border-radius:4px}
+.opt input:checked + span{background:var(--pick);border-color:var(--pick);color:var(--pick-ink)}
+.opt input:checked + span::before{border-color:var(--pick-ink);background:var(--pick-ink);
+  box-shadow:inset 0 0 0 3px var(--pick)}
+.opt input:focus-visible + span{outline:3px solid var(--pick);outline-offset:2px}
+
+.scale{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.scale .opt span{min-width:48px;justify-content:center;padding:9px 0}
+.scale .opt span::before{display:none}
+.scale-ends{display:flex;justify-content:space-between;max-width:272px;font-size:13px;color:var(--muted);margin-top:4px}
+
+.follow{margin-top:10px}
+.follow[hidden]{display:none}
+.follow label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.optout{margin-top:10px}
+
+/* ---------- send bar ---------- */
+.sendbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.sendbar-in{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.send{flex:1;min-height:52px;border:none;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
+.other{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:14px;cursor:pointer;white-space:nowrap}
+
+.end{padding:28px 0 40px;color:var(--muted);font-size:14.5px}
+
+/* ---------- fallback sheet ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,14,18,.5);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;
+  padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 6px;font-size:20px}
+.sheet p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.way{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer;font-size:15px}
+.way.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.preview{width:100%;min-height:220px;font-size:13.5px;line-height:1.45;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap}
+.close{float:right;background:none;border:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+@media (max-width:420px){.ways{grid-template-columns:1fr}}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);
+  padding:11px 16px;border-radius:10px;font-size:14.5px;z-index:40;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<header class="top" aria-label="Progress">
+  <div class="top-in">
+    <svg class="bar-svg" id="bar" viewBox="0 0 300 44" role="img" aria-label="Progress"></svg>
+    <div class="count" id="count"></div>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Your training questionnaire</h1>
+    <p>These questions help me build a training and eating plan around your body, your schedule and what you enjoy.</p>
+    <p>My approach is simple: no quick fixes. We build habits you can keep for life, and I explain the reasons behind everything, so over time you can do this on your own.</p>
+    <p>It takes about 15 minutes. Skip anything you’d rather not share. Your answers stay on this device until you send them.</p>
+    <div class="resume" id="resume" hidden>Your earlier answers are filled back in. <button class="linkish" id="restart">Start over</button></div>
+  </div>
+  <noscript><p style="background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:16px 0">
+    This preview can’t show the form. Open the file in a web browser (on a computer, or Chrome on Android), or ask for the link version.</p></noscript>
+  <div id="form"></div>
+  <p class="end">That’s everything. Press <b>Send my answers</b> and choose how to send them.</p>
+</main>
+
+<div class="sendbar">
+  <div class="sendbar-in">
+    <button class="send" id="send">Send my answers</button>
+    <button class="other" id="other">Other ways</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="close" id="closeSheet" aria-label="Close">&times;</button>
+    <h3 id="sheetTitle">Send your answers</h3>
+    <p>Copy them into any chat, email them, or save them as a file and attach it.</p>
+    <div class="ways">
+      <button class="way primary" id="copy">Copy answers</button>
+      <button class="way" id="email">Email</button>
+      <button class="way" id="save">Save as file</button>
+    </div>
+    <textarea class="preview" id="preview" readonly aria-label="Your answers"></textarea>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------------
+   The questions. type: text | long | num | single | multi | scale
+   follow: {"Option": "Follow-up question"} shows a text box when picked
+------------------------------------------------------------------ */
+var SECTIONS = [
+  {id:"about", title:"About you", qs:[
+    {id:"name", t:"Your name", type:"text"},
+    {id:"age", t:"Age", type:"num", unit:"years"},
+    {id:"sex", t:"Sex", hint:"For calorie estimates, and so the form shows you the right questions.", type:"single", o:["Female","Male","Prefer not to say"]},
+    {id:"height", t:"Height", type:"num", unit:"cm"},
+    {id:"weight", t:"Weight", type:"num", unit:"kg", optout:"I’d rather not share this or weigh myself"},
+    {id:"waist", t:"Waist (optional)", hint:"Measured at belly-button level.", type:"num", unit:"cm"},
+    {id:"hips", t:"Hips (optional)", hint:"Measured at the widest point.", type:"num", unit:"cm"}
+  ]},
+  {id:"health", title:"Health and safety", qs:[
+    {id:"conditions", t:"Do you have any medical conditions?", hint:"For example asthma, high blood pressure, heart problems, diabetes or thyroid issues.", type:"long"},
+    {id:"meds", t:"Do you take any medication that affects your energy, appetite or heart rate?", type:"long"},
+    {id:"injuries", t:"Any current or past injuries, surgeries, or pain during exercise?", hint:"Where is it, and what makes it worse?", type:"long"},
+    {id:"chest", t:"Have you ever had chest pain, felt dizzy or fainted during exercise?", type:"single", o:["Yes","No"]},
+    {id:"doctor", t:"Has a doctor ever told you to avoid certain types of exercise?", type:"single", o:["Yes","No"], follow:{"Yes":"What did they say?"}}
+  ]},
+  {id:"women", title:"For women", note:"Your cycle affects energy, recovery and appetite, so this helps me plan around it.", showIf:function(a){ return a.sex !== "Male"; }, qs:[
+    {id:"pregnant", t:"Are you pregnant, trying to get pregnant, breastfeeding, or have you given birth in the last 12 months?", type:"single", o:["Yes","No","Prefer not to say"]},
+    {id:"cycle", t:"How is your menstrual cycle?", type:"single", o:["Regular","Irregular","No period for 3 months or longer","On contraception that stops my period","Perimenopause or menopause","Prefer not to say"]},
+    {id:"cycleEffect", t:"Does your cycle affect your training or energy?", hint:"For example cramps, tiredness, cravings or bloating, and around which days.", type:"long"},
+    {id:"cycleAdjust", t:"Would you like your plan to adjust around your cycle?", type:"single", o:["Yes","No","Not sure"]},
+    {id:"hormonal", t:"Do you have PCOS, endometriosis or another hormonal condition?", type:"single", o:["Yes","No","Not sure"], follow:{"Yes":"Which one?"}},
+    {id:"leak", t:"Do you ever leak when jumping, running, coughing or lifting?", hint:"This is common, especially after pregnancy, and it changes which exercises I choose.", type:"single", o:["Yes","No","Prefer not to say"]}
+  ]},
+  {id:"goals", title:"Goals", qs:[
+    {id:"goal", t:"What is your main goal?", type:"single", o:["Lose fat","Build muscle","Look more defined (build some muscle and lose some fat)","Get stronger","More energy and fitness","Health and a longer life","Something else"], follow:{"Something else":"What is it?"}},
+    {id:"pace", t:"How soon do you expect to see results?", hint:"There’s no wrong answer. It helps us set goals that are realistic.", type:"single", o:["Within a few weeks","In 2–3 months","In 6–12 months","I’m in this for the long run"]},
+    {id:"success", t:"In your own words, what would make the next 3 months a success?", type:"long"},
+    {id:"why", t:"Why is this important to you right now?", type:"long"},
+    {id:"event", t:"Is there a date or event you’re working towards?", type:"text"},
+    {id:"tried", t:"What have you tried before, and why did it stop working?", type:"long"},
+    {id:"keep", t:"What could you see yourself keeping up for years, not just weeks?", hint:"For example a number of workouts a week, a way of eating, daily walks.", type:"long"}
+  ]},
+  {id:"training", title:"Training", qs:[
+    {id:"current", t:"What exercise do you do now, and how often?", type:"long"},
+    {id:"experience", t:"How much gym experience do you have?", type:"single", o:["None","Under 6 months","6 months to 2 years","More than 2 years"]},
+    {id:"where", t:"Where will you train?", hint:"Pick all that apply.", type:"multi", o:["Gym","At home","Outdoors"], follow:{"Gym":"Which gym?","At home":"What equipment do you have?"}},
+    {id:"days", t:"How many days a week can you realistically train?", type:"single", o:["2","3","4","5 or more"]},
+    {id:"length", t:"How long can one session be?", type:"single", o:["30 min","45 min","60 min","75 min or more"]},
+    {id:"time", t:"What time of day suits you best?", type:"multi", o:["Morning","Midday","Afternoon","Evening","It varies"]},
+    {id:"enjoy", t:"Exercises or training styles you enjoy", type:"long"},
+    {id:"dislike", t:"Exercises or training styles you dislike", type:"long"},
+    {id:"nervous", t:"Is there anything about the gym that makes you nervous or self-conscious?", type:"long"}
+  ]},
+  {id:"lifestyle", title:"Lifestyle", qs:[
+    {id:"job", t:"What is your job like?", type:"single", o:["Mostly sitting","Mixed","On my feet","Physical work"]},
+    {id:"steps", t:"Average daily steps, if you know them", type:"num", unit:"steps"},
+    {id:"moveDay", t:"Outside of workouts, how much do you move in a day?", hint:"Walking, stairs, housework, playing with kids. This everyday movement adds up to more than most people think.", type:"scale", ends:["Very little","A lot"]},
+    {id:"commute", t:"How do you usually get around?", type:"multi", o:["Walking","Cycling","Public transport","Car"]},
+    {id:"sleepH", t:"How many hours do you sleep a night?", type:"num", unit:"hours"},
+    {id:"sleepQ", t:"How well do you sleep?", type:"scale", ends:["Badly","Great"]},
+    {id:"stress", t:"How stressed are you most days?", type:"scale", ends:["Not at all","Very"]},
+    {id:"alcohol", t:"About how many alcoholic drinks a week?", type:"num", unit:"drinks"}
+  ]},
+  {id:"food", title:"Food and eating", qs:[
+    {id:"typical", t:"Describe a typical day of eating", hint:"Breakfast, lunch, dinner, snacks and drinks.", type:"long", big:true},
+    {id:"veg", t:"How many portions of vegetables and fruit do you eat on a normal day?", hint:"A portion is about a handful.", type:"single", o:["0–1","2–3","4–5","More than 5"]},
+    {id:"meals", t:"How many meals do you eat a day?", type:"single", o:["1","2","3","4","5 or more"]},
+    {id:"skip", t:"Do you usually skip any meal? Which one?", type:"text"},
+    {id:"cookTime", t:"How much time do you have to cook on a weekday?", type:"single", o:["Under 15 min","15 to 30 min","More than 30 min","I meal prep"]},
+    {id:"cookSkill", t:"How confident are you in the kitchen?", type:"scale", ends:["Not at all","Very"]},
+    {id:"budget", t:"Is food budget a concern?", type:"single", o:["Yes","Somewhat","No"]},
+    {id:"diet", t:"What do you eat?", type:"single", o:["Everything","Vegetarian","Vegan","Pescatarian","Something else"], follow:{"Something else":"Tell me more"}},
+    {id:"allergies", t:"Allergies or intolerances", type:"text"},
+    {id:"love", t:"Foods you love and want to keep", type:"long"},
+    {id:"wont", t:"Foods you won’t eat", type:"long"},
+    {id:"eatOut", t:"How often do you eat out or get takeaway?", type:"single", o:["Rarely","1–2 times a week","3–4 times a week","5 or more times a week"]},
+    {id:"drinks", t:"How much water do you drink a day? Coffee or energy drinks?", type:"text"},
+    {id:"supps", t:"Supplements you take now", type:"text"},
+    {id:"relationship", t:"How would you describe your relationship with food?", type:"single", o:["Relaxed","Sometimes stressful","Often stressful"]},
+    {id:"ed", t:"Have you ever struggled with, or been treated for, an eating disorder or disordered eating?", hint:"Optional and private. It helps me avoid suggesting anything that could be unhelpful for you.", type:"single", o:["Yes","No","Prefer not to say"]},
+    {id:"overeat", t:"Are there times you tend to overeat or forget to eat?", hint:"For example evenings, weekends or when stressed.", type:"long"}
+  ]},
+  {id:"upfor", title:"What you’re up for", note:"Pick everything that’s okay for you. There are no wrong answers: the plan gets built around what you choose.", qs:[
+    {id:"foodOk", t:"With food, I’m okay with", type:"multi", o:["Tracking calories and macros in an app","Tracking protein only","Taking photos of my meals","Hand-sized portions instead of weighing","Weighing food with a kitchen scale","Following a set meal plan","Flexible guidelines instead of a fixed plan","Meal prepping"]},
+    {id:"weighIn", t:"Weighing myself", type:"single", o:["Daily","Weekly","Not at all"]},
+    {id:"progressOk", t:"For tracking progress, I’m okay with", type:"multi", o:["Body measurements once a month","Progress photos (private, only for you)","Logging my workouts (weights and reps)","A daily step goal"]}
+  ]},
+  {id:"nos", title:"Hard no’s", note:"Be honest here. A plan you’ll actually stick to beats a perfect one you’d quit.", qs:[
+    {id:"noList", t:"I definitely don’t want to", type:"multi", o:["Count calories","Weigh my food","Run","Train early in the morning","Drink protein shakes","Fast or skip meals","Train on weekends","Cut out sweets","Give up alcohol"]},
+    {id:"noOther", t:"Anything else you 100% don’t want to do?", hint:"Foods, exercises, habits, anything.", type:"long"}
+  ]},
+  {id:"checkins", title:"Working together", qs:[
+    {id:"learn", t:"How much do you want to learn along the way?", type:"single", o:["Just tell me what to do","Some explanation is nice","Teach me, so I can do it on my own"]},
+    {id:"freq", t:"How often would you like to check in?", type:"single", o:["Weekly","Every 2 weeks","Monthly"]},
+    {id:"how", t:"How would you like to check in?", type:"single", o:["Messages","Calls","In person"]},
+    {id:"feedback", t:"How do you like to get feedback?", type:"single", o:["Gentle and encouraging","Straight to the point"]},
+    {id:"anything", t:"Anything else I should know?", type:"long"}
+  ]}
+];
+
+var KEY = "training-questionnaire.v1";
+var A = {};       /* answers */
+var $ = function(id){ return document.getElementById(id); };
+function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+/* ---------- build the form ---------- */
+function optHtml(q, o, multi){
+  return '<label class="opt'+(multi ? " multi" : "")+'"><input type="'+(multi ? "checkbox" : "radio")+'" name="'+q.id+'" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>';
+}
+function followHtml(q){
+  if (!q.follow) return "";
+  return Object.keys(q.follow).map(function(o){
+    var fid = "f-" + q.id + "-" + slug(o);
+    return '<div class="follow" data-for="'+q.id+'" data-opt="'+esc(o)+'" hidden><label for="'+esc(fid)+'">'+esc(q.follow[o])+'</label>'
+      + '<input type="text" id="'+esc(fid)+'"></div>';
+  }).join("");
+}
+function qHtml(q){
+  var typed = q.type === "text" || q.type === "num" || q.type === "long";
+  var h = '<div class="q" data-qid="'+q.id+'">';
+  h += typed ? '<label class="q-label" id="lbl-'+q.id+'" for="in-'+q.id+'">'+esc(q.t)+'</label>'
+             : '<div class="q-label" id="lbl-'+q.id+'">'+esc(q.t)+'</div>';
+  if (q.hint) h += '<span class="q-hint">'+esc(q.hint)+'</span>';
+  h += '<div class="q-body">';
+  if (q.type === "text") h += '<input type="text" id="in-'+q.id+'" autocomplete="'+(q.id === "name" ? "given-name" : "off")+'">';
+  if (q.type === "long") h += '<textarea id="in-'+q.id+'"'+(q.big ? ' class="big"' : '')+'></textarea>';
+  if (q.type === "num") h += '<div class="unit"><input type="text" inputmode="decimal" id="in-'+q.id+'"><span>'+esc(q.unit)+'</span></div>';
+  if (q.type === "single" || q.type === "multi")
+    h += '<div class="opts" role="'+(q.type === "single" ? "radiogroup" : "group")+'" aria-labelledby="lbl-'+q.id+'">'
+      + q.o.map(function(o){ return optHtml(q, o, q.type === "multi"); }).join("") + '</div>';
+  if (q.type === "scale")
+    h += '<div class="scale" role="radiogroup" aria-labelledby="lbl-'+q.id+'">'
+      + ["1","2","3","4","5"].map(function(n){ return optHtml(q, n, false); }).join("")
+      + '</div><div class="scale-ends"><span>'+esc(q.ends[0])+'</span><span>'+esc(q.ends[1])+'</span></div>';
+  if (q.optout) h += '<div class="opts optout"><label class="opt multi"><input type="checkbox" data-optout="'+q.id+'"><span>'+esc(q.optout)+'</span></label></div>';
+  h += followHtml(q) + '</div></div>';
+  return h;
+}
+$("form").innerHTML = SECTIONS.map(function(s){
+  return '<section id="sec-'+s.id+'" aria-labelledby="h-'+s.id+'"><h2 id="h-'+s.id+'">'+esc(s.title)+'</h2>'
+    + (s.note ? '<p class="sec-note">'+esc(s.note)+'</p>' : '')
+    + s.qs.map(qHtml).join("") + '</section>';
+}).join("");
+
+/* ---------- state ---------- */
+function readAll(){
+  A = {};
+  SECTIONS.forEach(function(s){ s.qs.forEach(function(q){
+    if (q.type === "text" || q.type === "long" || q.type === "num") A[q.id] = $("in-"+q.id).value.trim();
+    else if (q.type === "multi") A[q.id] = [].slice.call(document.querySelectorAll('input[name="'+q.id+'"]:checked')).map(function(i){ return i.value; });
+    else { var c = document.querySelector('input[name="'+q.id+'"]:checked'); A[q.id] = c ? c.value : ""; }
+    if (q.optout) A[q.id+"__optout"] = document.querySelector('[data-optout="'+q.id+'"]').checked;
+    if (q.follow) Object.keys(q.follow).forEach(function(o){ A[q.id+"__"+o] = $("f-"+q.id+"-"+slug(o)).value.trim(); });
+  }); });
+}
+function writeAll(saved){
+  SECTIONS.forEach(function(s){ s.qs.forEach(function(q){
+    var v = saved[q.id];
+    if (q.type === "text" || q.type === "long" || q.type === "num") $("in-"+q.id).value = v || "";
+    else [].forEach.call(document.querySelectorAll('input[name="'+q.id+'"]'), function(i){
+      i.checked = Array.isArray(v) ? v.indexOf(i.value) !== -1 : v === i.value;
+    });
+    if (q.optout) document.querySelector('[data-optout="'+q.id+'"]').checked = !!saved[q.id+"__optout"];
+    if (q.follow) Object.keys(q.follow).forEach(function(o){ $("f-"+q.id+"-"+slug(o)).value = saved[q.id+"__"+o] || ""; });
+  }); });
+}
+function visible(s){ return !s.showIf || s.showIf(A); }
+function answered(q){
+  var v = A[q.id];
+  if (q.optout && A[q.id+"__optout"]) return true;
+  return Array.isArray(v) ? v.length > 0 : !!v;
+}
+
+/* ---------- barbell progress: a plate pair for every fifth of the form ---------- */
+var PLATES = [["--red",36],["--blue",36],["--yellow",36],["--green",36],["--white",26]];
+function drawBar(frac){
+  var n = Math.min(5, Math.floor(frac * 5 + 0.0001));
+  var bar = $("bar");
+  if (bar.getAttribute("data-n") === String(n)) return;
+  var css = getComputedStyle(document.documentElement);
+  var col = function(v){ return css.getPropertyValue(v).trim(); };
+  var g = '<rect x="6" y="20" width="288" height="4" rx="2" fill="'+col("--steel")+'"/>'
+        + '<rect x="96" y="16" width="6" height="12" rx="1" fill="'+col("--steel")+'"/>'
+        + '<rect x="198" y="16" width="6" height="12" rx="1" fill="'+col("--steel")+'"/>';
+  for (var i = 0; i < n; i++) {
+    var p = PLATES[i], h = p[1], w = 9, y = 22 - h/2;
+    var xl = 96 - (i+1)*(w+2), xr = 204 + 2 + i*(w+2);
+    var stroke = p[0] === "--white" ? ' stroke="'+col("--steel")+'" stroke-width="1"' : '';
+    g += '<rect class="plate" x="'+xl+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="'+col(p[0])+'"'+stroke+'/>'
+       + '<rect class="plate" x="'+xr+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="'+col(p[0])+'"'+stroke+'/>';
+  }
+  bar.innerHTML = g; bar.setAttribute("data-n", n);
+}
+
+/* ---------- refresh visibility, progress, autosave ---------- */
+function refresh(save){
+  readAll();
+  var total = 0, done = 0;
+  SECTIONS.forEach(function(s){
+    var show = visible(s);
+    $("sec-"+s.id).hidden = !show;
+    if (!show) return;
+    s.qs.forEach(function(q){ total++; if (answered(q)) done++; });
+  });
+  [].forEach.call(document.querySelectorAll(".follow"), function(f){
+    var v = A[f.dataset.for];
+    f.hidden = !(Array.isArray(v) ? v.indexOf(f.dataset.opt) !== -1 : v === f.dataset.opt);
+  });
+  $("count").innerHTML = '<b>'+done+'</b> of '+total+' answered';
+  $("bar").setAttribute("aria-label", done+" of "+total+" questions answered");
+  drawBar(total ? done/total : 0);
+  if (save) { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch(e){} }
+}
+
+/* a single-choice pill can be tapped again to clear it */
+var wasChecked = null;
+document.addEventListener("pointerdown", function(e){
+  var lab = e.target.closest(".opt"); if (!lab) { wasChecked = null; return; }
+  var inp = lab.querySelector('input[type=radio]');
+  wasChecked = inp && inp.checked ? inp : null;
+});
+document.addEventListener("click", function(e){
+  if (!e.target.matches('.opt input[type=radio]')) return;
+  if (wasChecked === e.target) { e.target.checked = false; wasChecked = null; refresh(true); }
+});
+document.addEventListener("change", function(){ refresh(true); });
+document.addEventListener("input", function(e){ if (e.target.matches("input[type=text],textarea:not(.preview)")) refresh(true); });
+
+/* ---------- answers as readable text ---------- */
+function fmtDate(){ return new Date().toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"}); }
+function buildText(){
+  readAll();
+  var out = ["TRAINING QUESTIONNAIRE" + (A.name ? ": " + A.name : ""), "Filled in " + fmtDate()];
+  SECTIONS.forEach(function(s){
+    if (!visible(s)) return;
+    out.push("", s.title.toUpperCase());
+    s.qs.forEach(function(q){
+      var v = A[q.id], line;
+      if (q.optout && A[q.id+"__optout"]) line = q.optout;
+      else if (Array.isArray(v)) line = v.length ? v.join(", ") : "–";
+      else if (q.type === "scale") line = v ? v + " out of 5 (1 = " + q.ends[0].toLowerCase() + ", 5 = " + q.ends[1].toLowerCase() + ")" : "–";
+      else if (q.type === "num") line = v ? v + " " + q.unit : "–";
+      else line = v || "–";
+      var extra = [];
+      if (q.follow) Object.keys(q.follow).forEach(function(o){
+        var f = A[q.id+"__"+o], picked = Array.isArray(v) ? v.indexOf(o) !== -1 : v === o;
+        if (picked && f) extra.push(q.follow[o] + " " + f);
+      });
+      out.push(q.t, "   " + line.split("\n").join("\n   "));
+      extra.forEach(function(x){ out.push("   " + x); });
+    });
+  });
+  return out.join("\n");
+}
+
+/* ---------- sending ---------- */
+var toastT = null;
+function toast(msg){ var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function(){ t.hidden = true; }, 3200); }
+function openSheet(){ $("preview").value = buildText(); $("sheet").hidden = false; $("copy").focus(); }
+function closeSheet(){ $("sheet").hidden = true; }
+function title(){ return "My training questionnaire" + (A.name ? ": " + A.name : ""); }
+
+$("send").addEventListener("click", function(){
+  readAll();
+  if (!A.name && !confirm("You haven’t added your name. Send anyway?")) { $("in-name").focus(); return; }
+  var text = buildText();
+  if (navigator.share) {
+    navigator.share({title:title(), text:text})
+      .then(function(){ toast("Answers sent. Thank you!"); })
+      .catch(function(err){ if (!err || err.name !== "AbortError") openSheet(); });
+  } else {
+    openSheet();
+  }
+});
+$("other").addEventListener("click", function(){ readAll(); openSheet(); });
+$("closeSheet").addEventListener("click", closeSheet);
+$("sheet").addEventListener("click", function(e){ if (e.target === $("sheet")) closeSheet(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+
+$("copy").addEventListener("click", function(){
+  var text = buildText();
+  function fallback(){
+    var p = $("preview"); p.value = text; p.focus(); p.select();
+    try { document.execCommand("copy"); toast("Copied. Paste it into any chat or email."); }
+    catch(e){ toast("Select the text below and copy it."); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(function(){ toast("Copied. Paste it into any chat or email."); }, fallback);
+  else fallback();
+});
+$("email").addEventListener("click", function(){
+  location.href = "mailto:?subject=" + encodeURIComponent(title()) + "&body=" + encodeURIComponent(buildText());
+});
+$("save").addEventListener("click", function(){
+  var blob = new Blob([buildText()], {type:"text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "questionnaire" + (A.name ? "-" + A.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "") + ".txt";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  toast("Saved. Attach the file in any app.");
+});
+
+$("restart").addEventListener("click", function(){
+  if (!confirm("Clear all your answers and start again?")) return;
+  try { localStorage.removeItem(KEY); } catch(e){}
+  writeAll({}); $("resume").hidden = true; refresh(false); window.scrollTo(0, 0);
+});
+
+/* ---------- boot: bring back saved answers ---------- */
+var saved = null;
+try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+if (saved && Object.keys(saved).some(function(k){ var v = saved[k]; return Array.isArray(v) ? v.length : !!v; })) {
+  writeAll(saved); $("resume").hidden = false;
+}
+refresh(false);
+})();
+</script>
+</body>
+</html>
